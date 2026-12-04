@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 import platform
 from pathlib import Path, PurePosixPath
@@ -96,32 +97,117 @@ def evaluate(args):
              '--lock',str(LOCK),'--out',str(Path(args.out).resolve()),'--split','confirmation','--threads',str(args.threads)]
     subprocess.run(command,cwd=ROOT,check=True)
 
+# The released spatial evaluator always emits all three arms for every request.
+SUMMARY_ARMS = ('corrected_static', 'frozen_D', 'spatial_zero088')
+SUMMARY_METRICS = ('whole_room', 'whole_footprint', 'f1', 'footprint_f1')
+SUMMARY_METADATA = ('group', 'coverage_target', 'contacts_requested')
+
+
+def _finite_number(value):
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def _verify_prediction_rows(path, manifest_rows, rows_path, score, failed_score):
+    """Return only validated metadata and newly computed metrics."""
+    meta = {row['id']: row for row in manifest_rows}
+    if not meta:
+        raise ValueError('Cannot summarize an empty request manifest')
+
+    targets = {}
+    result = {}
+    with Path(rows_path).open(encoding='utf-8') as stream:
+        for lineno, line in enumerate(stream, 1):
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f'Invalid prediction JSON at line {lineno}') from exc
+            if not isinstance(row, dict):
+                raise ValueError(f'Expected an object at prediction line {lineno}')
+            rid, arm = row.get('id'), row.get('arm')
+            where = f'prediction line {lineno}'
+            if not isinstance(rid, str) or rid not in meta:
+                raise ValueError(f'Unknown request ID at {where}')
+            if arm not in SUMMARY_ARMS:
+                raise ValueError(f'Unknown evaluation arm at {where}')
+            where += f' ({arm}/{rid})'
+            key = arm, rid
+            if key in result:
+                raise ValueError(f'Duplicate arm/request row at {where}')
+            request = meta[rid]
+            usable = request['status'] == 'ok'
+            for field in SUMMARY_METADATA:
+                if row.get(field) != request[field]:
+                    raise ValueError(f'Archived {field} disagrees with manifest at {where}')
+            if row.get('usable') is not usable:
+                raise ValueError(f'Archived usable disagrees with manifest at {where}')
+
+            boxes = row.get('boxes')
+            if not isinstance(boxes, dict) or any(
+                not isinstance(box, list) or len(box) != 4 or not all(map(_finite_number, box))
+                for box in boxes.values()
+            ):
+                raise ValueError(f'Invalid predicted boxes at {where}')
+            if usable:
+                if row.get('status') == 'acquisition_failed':
+                    raise ValueError(f'Archived acquisition status disagrees with manifest at {where}')
+                if rid not in targets:
+                    target_path = path.parent / request['target']
+                    if digest(target_path) != request['target_sha256']:
+                        raise ValueError(f'Target hash mismatch for {rid}')
+                    targets[rid] = read(target_path)['boxes']
+                metrics = score(boxes, targets[rid])
+            else:
+                if row.get('status') != 'acquisition_failed' or boxes:
+                    raise ValueError(f'Archived acquisition status disagrees with manifest at {where}')
+                metrics = failed_score()
+
+            for field in SUMMARY_METRICS:
+                value = row.get(field)
+                if not _finite_number(value) or not math.isclose(
+                    value, metrics[field], rel_tol=0.0, abs_tol=1e-10
+                ):
+                    raise ValueError(f'Archived score mismatch for {field} at {where}')
+            result[key] = {
+                'id': rid, 'arm': arm, 'usable': usable,
+                **{field: request[field] for field in SUMMARY_METADATA},
+                **{field: metrics[field] for field in SUMMARY_METRICS},
+            }
+
+    # Check even arms with no rows: iterating only over observed arms would
+    # silently accept an entirely missing baseline (or a completely empty file).
+    for arm in SUMMARY_ARMS:
+        missing = [rid for rid in meta if (arm, rid) not in result]
+        if missing:
+            raise ValueError(
+                f'Incomplete requested denominator for {arm}: '
+                f'missing {len(missing)} of {len(meta)} requests (first: {missing[0]})'
+            )
+    return list(result.values())
+
+
 def summarize(args):
-    import numpy as np
     from analysis.layout.recovery076_data import validate_manifest
-    from analysis.layout.recovery076_eval import score,failed_score,aggregate
+    from analysis.layout.recovery076_eval import score, failed_score, aggregate
     from tools.eval082_locked import paired
-    path=Path(args.manifest).resolve();manifest=validate_manifest(read(path));meta={r['id']:r for r in manifest['rows']}
-    rows=[];seen=set()
-    for line in Path(args.rows).read_text(encoding='utf-8').splitlines():
-        r=json.loads(line);key=(r['arm'],r['id'])
-        if key in seen:raise ValueError('Duplicate arm/request row')
-        seen.add(key);m=meta[r['id']]
-        if m['status']=='ok':
-            tp=path.parent/m['target']
-            if digest(tp)!=m['target_sha256']:raise ValueError('Target hash mismatch')
-            value=score(r['boxes'],read(tp)['boxes'])
-        else:value=failed_score()
-        for field in ['whole_room','whole_footprint','f1','footprint_f1']:
-            if not np.isclose(r[field],value[field],atol=1e-10,rtol=0):raise ValueError('Archived score mismatch: '+r['id'])
-        rows.append(r)
-    arms=sorted({r['arm'] for r in rows})
-    for arm in arms:
-        if {r['id'] for r in rows if r['arm']==arm}!=set(meta):raise ValueError('Incomplete requested denominator')
-    result={'requested':len(meta),'groups':len({m['group'] for m in meta.values()}),
-            'table':{a:aggregate([r for r in rows if r['arm']==a]) for a in arms},
-            'paired':[paired(rows,'spatial_zero088',a,4000) for a in arms if a!='spatial_zero088']}
-    write(args.out,result);print(json.dumps(result['table'],indent=2))
+
+    path = Path(args.manifest).resolve()
+    manifest = validate_manifest(read(path))
+    requests = manifest['rows']
+    rows = _verify_prediction_rows(path, requests, args.rows, score, failed_score)
+    result = {
+        'requested': len(requests),
+        'groups': len({request['group'] for request in requests}),
+        'table': {arm: aggregate([r for r in rows if r['arm'] == arm]) for arm in SUMMARY_ARMS},
+        'paired': [paired(rows, 'spatial_zero088', arm, 4000)
+                   for arm in SUMMARY_ARMS if arm != 'spatial_zero088'],
+    }
+    write(args.out, result)
+    print(json.dumps(result['table'], indent=2))
 
 def verify(args):
     import numpy as np
@@ -172,7 +258,12 @@ def main():
     d.add_argument('--training',action='store_true');d.add_argument('--from-dir',help='Install already downloaded release archives');d.set_defaults(fn=download)
     d=sub.add_parser('predict');d.add_argument('--input',required=True);d.add_argument('--out',required=True);d.add_argument('--baseline',action='store_true');d.add_argument('--threads',type=int,default=4);d.set_defaults(fn=predict)
     d=sub.add_parser('evaluate');d.add_argument('--manifest',default=str(PRIMARY));d.add_argument('--out',required=True);d.add_argument('--threads',type=int,default=4);d.set_defaults(fn=evaluate)
-    d=sub.add_parser('summarize');d.add_argument('--manifest',default=str(PRIMARY));d.add_argument('--rows',default=str(PRIMARY.parent.parent/'confirmation50-98001-eval/rows.jsonl'));d.add_argument('--out',required=True);d.set_defaults(fn=summarize)
+    d = sub.add_parser('summarize', help='Re-score a complete three-arm evaluation archive')
+    d.add_argument('--manifest', default=str(PRIMARY))
+    d.add_argument('--rows', default=str(PRIMARY.parent.parent/'confirmation50-98001-eval/rows.jsonl'),
+                   help='JSONL with exactly one row per arm and requested manifest ID')
+    d.add_argument('--out', required=True)
+    d.set_defaults(fn=summarize)
     d=sub.add_parser('verify');d.add_argument('--threads',type=int,default=4);d.add_argument('--out');d.set_defaults(fn=verify)
     d=sub.add_parser('cache');d.add_argument('--manifest',required=True);d.add_argument('--out',required=True);d.set_defaults(fn=cache)
     d=sub.add_parser('actions');d.add_argument('--session',required=True);d.add_argument('--out',required=True);d.add_argument('--budget',type=float);d.set_defaults(fn=actions)

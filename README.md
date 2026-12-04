@@ -37,8 +37,10 @@ python -m roomtrace verify --out output/inference-check.json
 
 `download` checks release assets against their SHA-256 hashes. `summarize`
 scores the archived predictions and recalculates the paired confidence
-intervals. `verify` runs frozen inference on one case from each of the 15
-coverage and contact conditions and compares the predicted coordinates.
+intervals. It requires a row for every request in each of the three arms,
+checks the archived grouping and usability against the manifest, and keeps
+failed acquisitions in the denominator. `verify` runs frozen inference on one
+case from each of the 15 coverage and contact conditions and compares the predicted coordinates.
 
 Use the [tested package versions](reproducibility/requirements-tested.txt) for
 coordinate comparisons. Different numerical kernels can break close ties
