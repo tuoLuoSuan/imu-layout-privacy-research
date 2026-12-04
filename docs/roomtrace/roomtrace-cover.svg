@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="650" viewBox="0 0 1280 650" role="img" aria-labelledby="title description">
+  <title id="title">RoomTrace — a walk, a few contacts, a room layout</title>
+  <desc id="description">An illustrative floor plan, not a participant recording or reconstructed result. A cobalt dashed line traces a walk among four outlined furniture rectangles; three dots mark example contacts.</desc>
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 H 0 V 28" fill="none" stroke="#143EAD" opacity=".10"/>
+    </pattern>
+    <pattern id="hatch" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+      <path d="M0 0 V8" stroke="#2560D7" opacity=".16" stroke-width="2"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 9 10" refX="7" refY="5" markerWidth="7" markerHeight="8" orient="auto">
+      <path d="m1 1 6 4-6 4" fill="none" stroke="#2354CC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1278" height="648" rx="27" fill="#F8F7F1" stroke="#DADDDC" stroke-width="2"/>
+  <path d="M55 102 H1225 M55 545 H1225" stroke="#D6DAD8"/>
+  <rect x="58" y="54" width="34" height="29" rx="5" fill="#1648BF"/>
+  <path d="M67 72v-8h15v9m-11-5h7" fill="none" stroke="#FFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+
+  <g font-family="DejaVu Sans Mono, ui-monospace, monospace" font-size="14" font-weight="bold" letter-spacing="2.1">
+    <text x="108" y="75" fill="#172439">ROOMTRACE / RESEARCH ARTIFACT</text>
+    <text x="1220" y="75" text-anchor="end" fill="#4C5B69">SPATIAL PRIVACY / 01</text>
+  </g>
+
+  <g font-family="DejaVu Sans Mono, ui-monospace, monospace" font-weight="bold" letter-spacing="2">
+    <text x="58" y="162" font-size="14" fill="#1648BF">PHONE + WATCH IMU</text>
+  </g>
+  <g font-family="Georgia, DejaVu Serif, serif" font-size="64" fill="#122237" letter-spacing="-2.6">
+    <text x="55" y="246">A walk.</text>
+    <text x="55" y="324">A few contacts.</text>
+    <text x="55" y="402" fill="#1648BF">A room layout.</text>
+  </g>
+  <g font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#465566">
+    <text x="58" y="461">What room geometry can sparse, registered</text>
+    <text x="58" y="491">motion evidence reveal?</text>
+  </g>
+
+  <rect x="594" y="125" width="627" height="391" rx="12" fill="#EAF0FF" stroke="#C4D0EE"/>
+  <rect x="595" y="126" width="625" height="390" rx="11" fill="url(#grid)"/>
+  <g font-family="DejaVu Sans Mono, ui-monospace, monospace" font-size="12" font-weight="bold" letter-spacing="1.15" fill="#1648BF">
+    <text x="620" y="153">FIG 01 / SCHEMATIC</text>
+    <text x="1195" y="153" text-anchor="end">NOT TO SCALE</text>
+    <text x="619" y="491" fill="#526987">ILLUSTRATIVE ONLY · NO PARTICIPANT DATA</text>
+  </g>
+
+  <g fill="none" stroke="#708BC4">
+    <path d="M725 175 V169 H1117 V175 M705 194 H698 V453 H705"/>
+    <path d="M910 490v-12h12" stroke="#5274B8" transform="translate(240 0)" marker-end="url(#arrow)"/>
+  </g>
+  <path d="M760 453 H725 V193 H1117 V453 H818 M760 453 V399" fill="none" stroke="#172C50" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M760 399 A58 58 0 0 1 818 453" fill="none" stroke="#7C91BE" stroke-width="1.1" stroke-dasharray="4 4"/>
+
+  <g stroke="#2B57B5" stroke-width="1.6">
+    <rect x="746" y="216" width="130" height="82" rx="6" fill="#CFDFFF"/>
+    <rect x="753" y="223" width="117" height="24" rx="4" fill="#E7EEFF"/>
+    <path d="M755 258 H867" opacity=".65"/>
+    <rect x="997" y="215" width="101" height="45" rx="5" fill="#D7E5FF"/>
+    <path d="M1031 221 V254 M1064 221 V254" opacity=".65"/>
+    <rect x="1024" y="344" width="77" height="87" rx="6" fill="#D7E5FF"/>
+    <rect x="980" y="374" width="34" height="34" rx="8" fill="#D7E5FF"/>
+    <rect x="1024" y="344" width="77" height="87" rx="6" fill="url(#hatch)" stroke="none"/>
+  </g>
+
+  <path d="M802 435 C832 405 873 413 903 401 L946 378 Q961 368 974 381 Q995 363 971 322 Q974 302 953 287 L894 275 Q880 269 878 281 L909 330 Q922 350 940 321 L968 278 Q1002 263 1044 273"
+        fill="none" stroke="#2354CC" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 9" marker-end="url(#arrow)"/>
+  <g fill="#2354CC" stroke="#FFF" stroke-width="3">
+    <circle cx="878" cy="281" r="7"/>
+    <circle cx="974" cy="381" r="7"/>
+    <circle cx="1044" cy="273" r="7"/>
+  </g>
+  <circle cx="802" cy="435" r="5" fill="#F1F5FF" stroke="#2354CC" stroke-width="2.5"/>
+
+  <g font-family="DejaVu Sans Mono, ui-monospace, monospace" font-size="12" font-weight="bold" fill="#244780" letter-spacing="1.1">
+    <text x="782" y="281">BED</text>
+    <text x="1018" y="243">CABINET</text>
+    <text x="1045" y="392">DESK</text>
+    <text x="997" y="427" text-anchor="middle">CHAIR</text>
+  </g>
+  <g font-family="DejaVu Sans Mono, ui-monospace, monospace" font-size="13" font-weight="bold" fill="#465566" letter-spacing=".7">
+    <path d="M60 598 H87" stroke="#2354CC" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7"/>
+    <text x="99" y="602">REGISTERED WALK</text>
+    <circle cx="290" cy="597" r="5.5" fill="#2354CC"/>
+    <text x="307" y="602">CONTACT</text>
+    <rect x="420" y="590" width="16" height="13" rx="2" fill="#D7E5FF" stroke="#2B57B5" stroke-width="1.4"/>
+    <text x="448" y="602">FURNITURE BOX</text>
+    <text x="1219" y="602" text-anchor="end">FROZEN, REPRODUCIBLE EVALUATION</text>
+  </g>
+</svg>

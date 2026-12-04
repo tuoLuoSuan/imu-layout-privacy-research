@@ -1,21 +1,32 @@
-# RoomTrace: furniture layouts from a phone and a watch
+# RoomTrace
 
 [简体中文](README.zh-CN.md) · **English**
 
-How much of a room can you recover from a walk and a few furniture contacts?
-RoomTrace starts with a known room outline and a list of furniture sizes. It
-uses registered walking points and contacts such as sitting, lying down, or
-opening a cabinet to place one box per item.
+**Furniture layouts from a phone and a watch.** RoomTrace studies how much
+furniture placement a walk and a few contacts can reveal, given a known room
+outline and furniture sizes. It takes registered walking points and
+class-labeled contacts, such as sitting, lying down, or opening a cabinet.
 
-On the held-out synthetic evaluation, RoomTrace places every furniture center
-within 0.5 m in **412 of 1,500 requests (27.47%)**. The geometry-only baseline
-gets 254 (16.93%). At full walking coverage the rates are 76.0% and 50.2%.
-At full coverage with zero contacts, they are 71% and 15%. These results use
-50 held-out condition groups and count failed generations as zero.
+![Illustrative RoomTrace floor plan with a registered walk, three sample contacts and four furniture boxes. Not a participant recording or a prediction.](docs/roomtrace/roomtrace-cover.svg)
 
-[Reproduce the table](#reproduce-the-paper-table) ·
+[Reproduce the paper table](#reproduce-the-paper-table) ·
 [Replay the real dorm](examples/registered-dorm/) ·
 [Record your own session](docs/roomtrace/capture.md)
+
+### The held-out synthetic benchmark
+
+Success means **every furniture center** is within **0.5 m** of its reference.
+
+| Method | Successful requests | Rate |
+| :--- | ---: | ---: |
+| RoomTrace | **412 / 1,500** | **27.47%** |
+| Geometry-only baseline | 254 / 1,500 | 16.93% |
+
+At full walking coverage the rates are 76.0% and 50.2%, respectively. At full
+coverage with no contacts, they are 71% and 15%. The evaluation uses 50 held-out
+condition groups and counts failed generations as zero. This is a synthetic
+benchmark with registered inputs, not a claim of accuracy from raw phone/watch
+recordings.
 
 Device downloads · [Android APK](https://github.com/tuoLuoSuan/imu-layout-privacy-research/releases/download/joint-watch-v0.2.23/IMU-Capture-0.2.4.apk) ·
 [S5 watch RPK](https://github.com/tuoLuoSuan/imu-layout-privacy-research/releases/download/joint-watch-v0.2.23/org.imuresearch.s5joint.release.0.2.23.rpk) ·

@@ -1,12 +1,23 @@
-# RoomTrace：用手机和手表恢复家具布局
+# RoomTrace
 
 **简体中文** · [English](README.md)
 
-在房间里走一圈，再坐下、躺下或开柜子，这些动作能透露多少家具位置？RoomTrace 拿到房间轮廓和家具尺寸清单后，用配准过的走位点和带类别的接触事件，为每件家具预测一个矩形框。
+**用手机和手表的运动证据恢复家具布局。** 已知房间轮廓和家具尺寸，只靠走一圈和几次接触，能推断多少家具位置？RoomTrace 用配准后的走位点和带类别的接触事件（如坐下、躺下或开柜子），为每件家具预测一个矩形框。
 
-在独立的合成确认实验中，RoomTrace 有 **412/1,500（27.47%）** 个请求的所有家具中心误差都在 0.5 m 以内。纯几何基线为 254/1,500（16.93%）。走路覆盖达到 100% 时，两者分别是 76.0% 和 50.2%。同样是全覆盖、但没有接触时，分别是 71% 和 15%。实验使用 50 个留出条件组，生成失败也计入分母，得分为零。
+![RoomTrace 布局示意图：虚线是配准后的走位，蓝点是示例接触，矩形框表示家具。不是受试者录制数据，也不是预测结果。](docs/roomtrace/roomtrace-cover.svg)
 
 [复算论文主表](#复算论文主表) · [回放真实宿舍](examples/registered-dorm/) · [录制新数据](docs/roomtrace/capture.zh-CN.md)
+
+### 留出合成测试
+
+成功指一次请求中的**每件家具**中心位置误差都不超过 **0.5 m**。
+
+| 方法 | 成功请求数 | 成功率 |
+| :--- | ---: | ---: |
+| RoomTrace | **412 / 1,500** | **27.47%** |
+| 纯几何基线 | 254 / 1,500 | 16.93% |
+
+走路全覆盖时，两者的成功率分别为 76.0% 和 50.2%；全覆盖且无接触时，分别为 71% 和 15%。实验使用 50 个留出条件组，生成失败也计入分母，得分为零。这是基于已配准证据的合成测试，不代表直接从手机或手表原始记录恢复布局的准确率。
 
 设备下载 · [安卓 APK](https://github.com/tuoLuoSuan/imu-layout-privacy-research/releases/download/joint-watch-v0.2.23/IMU-Capture-0.2.4.apk) ·
 [小米 Watch S5 RPK](https://github.com/tuoLuoSuan/imu-layout-privacy-research/releases/download/joint-watch-v0.2.23/org.imuresearch.s5joint.release.0.2.23.rpk) ·
