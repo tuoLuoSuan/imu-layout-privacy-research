@@ -25,7 +25,7 @@ python -m roomtrace summarize --out output/confirmation-recomputed.json
 python -m roomtrace verify --out output/inference-check.json
 ```
 
-`download` 下载并校验 SHA-256。`summarize` 从归档预测重算主表和按条件组配对的置信区间。`verify` 从 15 个覆盖率与接触数组合中各选一例，重跑后逐项比对坐标。
+`download` 下载并校验 SHA-256。`summarize` 从归档预测重算主表和按条件组配对的置信区间。它要求三种方法都覆盖每个请求，按清单核对分组及采集状态，并把采集失败计入分母。`verify` 从 15 个覆盖率与接触数组合中各选一例，重跑后逐项比对坐标。
 
 比对坐标时请使用[已测试的依赖版本](reproducibility/requirements-tested.txt)。不同的数值库可能改变分数接近的候选顺序。命令行入口会在加载库前选择参考 AVX2、oneDNN 和 MKL 设置，也会保留你显式指定的环境变量。
 
